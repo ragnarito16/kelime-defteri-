@@ -3,510 +3,289 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VocabVault — Akıllı İngilizce Kelime Defterim</title>
+  <title>VocabVault — İngilizce Kelime Defterim</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-hover: #273549;
-      --border: #334155;
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --success: #10b981;
-      --danger: #ef4444;
-      --radius: 12px;
+      --bg: #0f172a; --surface: #1e293b; --surface-hover: #273549;
+      --border: #334155; --text: #f8fafc; --muted: #94a3b8;
+      --primary: #3b82f6; --primary-hover: #2563eb;
+      --success: #10b981; --danger: #ef4444; --radius: 12px;
     }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; padding: 20px; }
+    .container { max-width: 900px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    header h1 { font-size: 1.6rem; display: flex; align-items: center; gap: 10px; }
+    .stats { display: flex; gap: 12px; font-size: 0.9rem; }
+    .stat-badge { background: var(--surface); border: 1px solid var(--border); padding: 6px 12px; border-radius: 20px; color: var(--muted); }
+    .stat-badge strong { color: var(--text); }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
+    .card-form { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 24px; }
+    .form-grid { display: grid; grid-template-columns: 1.2fr 1.2fr 150px; gap: 12px; margin-bottom: 12px; }
+    @media (max-width: 720px) { .form-grid { grid-template-columns: 1fr; } }
+    .input-with-btn { position: relative; display: flex; align-items: center; }
+    .input-with-btn input { padding-right: 84px; }
+    .translate-trigger { position: absolute; right: 6px; background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.35); padding: 6px 10px; font-size: 0.78rem; border-radius: 6px; }
+    .translate-trigger:hover { background: var(--primary); color: #fff; }
+    input, select { width: 100%; padding: 12px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 0.95rem; outline: none; }
+    input:focus, select:focus { border-color: var(--primary); }
 
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      padding: 20px;
-    }
+    .suggestions-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
+    .suggestions-bar:empty { display: none; }
+    .sug-label { font-size: 0.8rem; color: var(--muted); margin-right: 4px; }
+    .sug-chip { background: var(--bg); border: 1px solid var(--border); color: #93c5fd; padding: 4px 10px; border-radius: 16px; font-size: 0.8rem; font-weight: 500; }
+    .sug-chip:hover { border-color: var(--primary); background: rgba(59,130,246,0.15); }
+    .status-text { font-size: 0.8rem; color: #60a5fa; margin-bottom: 10px; display: none; }
+    .status-text.visible { display: block; }
+    .form-bottom { display: flex; gap: 12px; }
 
-    .container {
-      max-width: 900px;
-      margin: 0 auto;
-    }
+    button { cursor: pointer; border: none; border-radius: 8px; padding: 10px 16px; font-size: 0.95rem; font-weight: 600; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-primary { background: var(--primary); color: #fff; white-space: nowrap; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--text); font-size: 0.85rem; padding: 8px 12px; }
+    .btn-outline:hover { background: var(--surface-hover); }
+    .btn-outline.active { background: var(--primary); border-color: var(--primary); }
 
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 24px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
+    .view-tabs { display: flex; gap: 10px; margin-bottom: 16px; background: var(--surface); padding: 6px; border-radius: var(--radius); border: 1px solid var(--border); }
+    .view-tab { flex: 1; background: transparent; color: var(--muted); padding: 10px 14px; border-radius: 8px; font-size: 0.95rem; }
+    .view-tab:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+    .view-tab.active { background: var(--primary); color: #fff; }
 
-    header h1 {
-      font-size: 1.6rem;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .search-box { flex: 1; min-width: 220px; }
+    .filter-group { display: flex; flex-wrap: wrap; gap: 8px; }
 
-    .stats {
-      display: flex;
-      gap: 12px;
-      font-size: 0.9rem;
-    }
+    .word-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .word-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
+    .word-card.learned { border-left: 4px solid var(--success); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .en-word { font-size: 1.3rem; font-weight: 700; color: #60a5fa; word-break: break-word; }
+    .tag { font-size: 0.75rem; background: var(--bg); color: var(--muted); padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); white-space: nowrap; }
+    .tr-meaning { font-size: 1.05rem; font-weight: 500; margin-bottom: 10px; padding: 6px 10px; background: rgba(15,23,42,0.5); border-radius: 6px; transition: filter 0.2s; }
+    .tr-meaning.blurred { filter: blur(6px); user-select: none; cursor: pointer; }
+    .example-sentence { font-size: 0.88rem; color: var(--muted); font-style: italic; margin-bottom: 14px; border-left: 2px solid var(--border); padding-left: 10px; }
+    .card-actions { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid var(--border); gap: 6px; }
+    .icon-btn { background: transparent; color: var(--muted); padding: 6px 10px; font-size: 0.85rem; border-radius: 6px; }
+    .icon-btn:hover { background: var(--bg); color: var(--text); }
+    .icon-btn.learned-btn.is-learned { color: var(--success); background: rgba(16,185,129,0.1); }
+    .icon-btn.delete-btn:hover { color: var(--danger); background: rgba(239,68,68,0.1); }
 
-    .stat-badge {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 20px;
-      color: var(--text-muted);
-    }
+    .flashcard-wrapper { display: none; flex-direction: column; align-items: center; gap: 18px; padding: 10px 0; }
+    .flashcard-wrapper.active { display: flex; }
+    .fc-top-bar { width: 100%; max-width: 560px; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; color: var(--muted); }
+    .fc-progress-track { width: 100%; max-width: 560px; height: 6px; background: var(--surface); border-radius: 99px; overflow: hidden; }
+    .fc-progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.25s ease; }
+    .flashcard-scene { perspective: 1100px; width: 100%; max-width: 560px; height: 330px; cursor: pointer; user-select: none; }
+    .flashcard-inner { position: relative; width: 100%; height: 100%; transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1); transform-style: preserve-3d; }
+    .flashcard-scene.is-flipped .flashcard-inner { transform: rotateY(180deg); }
+    .flashcard-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 16px; padding: 26px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; box-shadow: 0 14px 32px rgba(0,0,0,0.35); }
+    .flashcard-front { background: linear-gradient(145deg, #1e293b, #162032); border: 1px solid #334155; }
+    .flashcard-back { background: linear-gradient(145deg, #172554, #1e293b); border: 1px solid #3b82f6; transform: rotateY(180deg); }
+    .fc-face-header { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+    .fc-side-badge { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: rgba(15,23,42,0.6); padding: 4px 10px; border-radius: 6px; }
+    .fc-main-content { display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: 100%; }
+    .fc-en-title { font-size: 2.2rem; font-weight: 800; color: #60a5fa; word-break: break-word; line-height: 1.2; }
+    .fc-tr-title { font-size: 1.75rem; font-weight: 700; color: #fff; word-break: break-word; line-height: 1.3; }
+    .fc-example { font-size: 0.92rem; color: #cbd5e1; font-style: italic; background: rgba(15,23,42,0.45); padding: 8px 14px; border-radius: 8px; max-width: 95%; }
+    .fc-speak-btn { background: rgba(59,130,246,0.16); border: 1px solid rgba(59,130,246,0.4); color: #93c5fd; padding: 8px 16px; border-radius: 20px; font-size: 0.9rem; }
+    .fc-speak-btn:hover { background: var(--primary); color: #fff; }
+    .fc-hint { font-size: 0.8rem; color: var(--muted); }
+    .fc-nav-controls { width: 100%; max-width: 560px; display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 10px; }
+    .fc-learn-toggle.is-learned { background: rgba(16,185,129,0.16); border-color: var(--success); color: var(--success); }
+    .empty-state { grid-column: 1 / -1; width: 100%; text-align: center; padding: 48px 20px; color: var(--muted); background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); }
+    footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.85rem; color: var(--muted); }
+    .backup-actions { display: flex; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📘 VocabVault</h1>
+      <div class="stats">
+        <span class="stat-badge">Toplam: <strong id="totalCount">0</strong></span>
+        <span class="stat-badge">Öğrenildi: <strong id="learnedCount">0</strong></span>
+      </div>
+    </header>
 
-    .stat-badge strong {
-      color: var(--text);
-    }
+    <form class="card-form" id="wordForm">
+      <div class="form-grid">
+        <div class="input-with-btn">
+          <input type="text" id="enInput" placeholder="İngilizce kelime yaz (Otomatik çevrilir)" autocomplete="off" required />
+          <button type="button" class="translate-trigger" id="manualTranslateBtn">✨ Çevir</button>
+        </div>
+        <input type="text" id="trInput" placeholder="Türkçe anlamı (Otomatik dolar)" required />
+        <select id="typeInput">
+          <option value="Kelime">Genel</option>
+          <option value="Fiil (Verb)">Fiil (Verb)</option>
+          <option value="İsim (Noun)">İsim (Noun)</option>
+          <option value="Sıfat (Adj)">Sıfat (Adj)</option>
+          <option value="Zarf (Adv)">Zarf (Adv)</option>
+          <option value="Deyim (Idiom)">Deyim / Kalıp</option>
+        </select>
+      </div>
+      <div class="status-text" id="statusText">⏳ Çeviri ve örnek cümle getiriliyor...</div>
+      <div class="suggestions-bar" id="suggestionsBar"></div>
+      <div class="form-bottom">
+        <input type="text" id="exampleInput" placeholder="Örnek cümle (Otomatik çekilir veya kendin yaz)" />
+        <button type="submit" class="btn-primary">+ Ekle</button>
+      </div>
+    </form>
 
-    /* Form Alanı */
-    .card-form {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      margin-bottom: 24px;
-    }
+    <div class="view-tabs">
+      <button type="button" class="view-tab active" data-view="list">📋 Liste Görünümü</button>
+      <button type="button" class="view-tab" data-view="flashcards">🃏 Kelime Kartları (Arkalı Önlü)</button>
+    </div>
 
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1.2fr 1.2fr 150px;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
+    <div class="controls">
+      <div class="search-box"><input type="text" id="searchInput" placeholder="Kelime veya anlam ara..." /></div>
+      <div class="filter-group">
+        <button type="button" class="btn-outline active" data-filter="all">Tümü</button>
+        <button type="button" class="btn-outline" data-filter="learning">Öğreniliyor</button>
+        <button type="button" class="btn-outline" data-filter="learned">Öğrenildi</button>
+        <button type="button" class="btn-outline" id="quizModeBtn">👁️ Anlamları Gizle</button>
+      </div>
+    </div>
 
-    @media (max-width: 720px) {
-      .form-grid {
-        grid-template-columns: 1fr;
+    <div class="word-list" id="wordList"></div>
+    <div class="flashcard-wrapper" id="flashcardWrapper"></div>
+
+    <footer>
+      <span>Veriler tarayıcında güvenle saklanır.</span>
+      <div class="backup-actions">
+        <button type="button" class="btn-outline" id="exportBtn">⬇️ Yedek İndir</button>
+        <button type="button" class="btn-outline" id="importBtn">⬆️ Yedek Yükle</button>
+        <input type="file" id="importFile" accept=".json" style="display:none;" />
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'vocab_vault_words_v1';
+    const INIT_KEY = 'vocab_vault_initialized';
+    let words = [], currentFilter = 'all', currentView = 'list', quizMode = false, debounceTimer = null, lastTranslatedWord = '', fcIndex = 0;
+
+    const $ = id => document.getElementById(id);
+    const wordForm = $('wordForm'), enInput = $('enInput'), trInput = $('trInput'), typeInput = $('typeInput'),
+          exampleInput = $('exampleInput'), searchInput = $('searchInput'), wordList = $('wordList'),
+          flashcardWrapper = $('flashcardWrapper'), quizModeBtn = $('quizModeBtn'),
+          statusText = $('statusText'), suggestionsBar = $('suggestionsBar');
+
+    function loadWords() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) words = JSON.parse(saved);
+      else if (!localStorage.getItem(INIT_KEY)) {
+        words = [
+          { id: Date.now(), en: 'Resilient', tr: 'Dayanıklı, çabuk toparlanan', type: 'Sıfat (Adj)', example: 'She is a resilient person who overcomes difficulties quickly.', learned: false },
+          { id: Date.now() + 1, en: 'Figure out', tr: 'Çözmek, anlamak', type: 'Deyim (Idiom)', example: 'We need to figure out how to deploy this app.', learned: true }
+        ];
+        localStorage.setItem(INIT_KEY, 'true');
+        saveWords();
       }
     }
 
-    .input-with-btn {
-      position: relative;
-      display: flex;
-      align-items: center;
+    function saveWords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
+      $('totalCount').textContent = words.length;
+      $('learnedCount').textContent = words.filter(w => w.learned).length;
     }
 
-    .input-with-btn input {
-      padding-right: 84px;
+    const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
+    function cleanTr(text) {
+      if (!text) return '';
+      const t = document.createElement('textarea');
+      t.innerHTML = text;
+      const v = t.value.trim();
+      return v.charAt(0).toLocaleUpperCase('tr-TR') + v.slice(1);
     }
 
-    .translate-trigger {
-      position: absolute;
-      right: 6px;
-      background: rgba(59, 130, 246, 0.15);
-      color: #60a5fa;
-      border: 1px solid rgba(59, 130, 246, 0.35);
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      border-radius: 6px;
+    function renderSuggestions(list) {
+      suggestionsBar.innerHTML = `<span class="sug-label">Alternatif anlamlar:</span>` +
+        list.map(i => `<button type="button" class="sug-chip" data-m="${esc(i)}">+ ${esc(i)}</button>`).join('');
+      suggestionsBar.querySelectorAll('.sug-chip').forEach(b => b.onclick = () => {
+        const m = b.dataset.m, cur = trInput.value.trim();
+        if (!cur) trInput.value = m;
+        else if (!cur.toLowerCase().includes(m.toLowerCase())) trInput.value = `${cur},${m.toLocaleLowerCase('tr-TR')}`;
+      });
     }
 
-    .translate-trigger:hover {
-      background: var(--primary);
-      color: #fff;
+    async function autoTranslate(force = false) {
+      const word = enInput.value.trim();
+      if (!word || (!force && word.toLowerCase() === lastTranslatedWord)) return;
+      lastTranslatedWord = word.toLowerCase();
+      statusText.classList.add('visible');
+      suggestionsBar.innerHTML = '';
+
+      try {
+        const [trRes, dictRes] = await Promise.allSettled([
+          fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en\vert{}tr`).then(r => r.json()), fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`).then(r => r.ok ? r.json() : null)
+        ]);
+
+        if (trRes.status === 'fulfilled' && trRes.value?.responseData) {
+          const alts = new Set();
+          const p = cleanTr(trRes.value.responseData.translatedText);
+          if (p && p.toLowerCase() !== word.toLowerCase()) alts.add(p);
+          (trRes.value.matches || []).forEach(m => {
+            if (m.segment?.trim().toLowerCase() === word.toLowerCase() && m.translation) {
+              const c = cleanTr(m.translation);
+              if (c && c.toLowerCase() !== word.toLowerCase() && c.length < 45) alts.add(c);
+            }
+          });
+          const list = Array.from(alts).slice(0, 4);
+          if (list.length) {
+            trInput.value = list[0];
+            if (list.length > 1) renderSuggestions(list.slice(1));
+          }
+        }
+
+        if (dictRes.status === 'fulfilled' && Array.isArray(dictRes.value) && dictRes.value[0]?.meanings?.length) {
+          const meanings = dictRes.value[0].meanings;
+          const posMap = { verb:'Fiil (Verb)', noun:'İsim (Noun)', adjective:'Sıfat (Adj)', adverb:'Zarf (Adv)', idiom:'Deyim (Idiom)' };
+          if (posMap[meanings[0].partOfSpeech]) typeInput.value = posMap[meanings[0].partOfSpeech];
+          if (!exampleInput.value.trim()) {
+            for (const m of meanings) {
+              const ex = m.definitions?.find(d => d.example);
+              if (ex) { exampleInput.value = ex.example; break; }
+            }
+          }
+        }
+      } finally {
+        statusText.classList.remove('visible');
+      }
     }
 
-    input, select {
-      width: 100%;
-      padding: 12px 14px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      color: var(--text);
-      font-size: 0.95rem;
-      outline: none;
-      transition: border-color 0.2s;
+    enInput.addEventListener('input', () => {
+      clearTimeout(debounceTimer);
+      if (!enInput.value.trim()) { lastTranslatedWord = ''; suggestionsBar.innerHTML = ''; return; }
+      debounceTimer = setTimeout(() => autoTranslate(false), 700);
+    });
+    $('manualTranslateBtn').onclick = () => { clearTimeout(debounceTimer); autoTranslate(true); };
+
+    window.speakText = (text, e) => {
+      if (e) e.stopPropagation();
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US'; u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+    };
+
+    function getFiltered() {
+      const q = searchInput.value.trim().toLowerCase();
+      return words.filter(w => {
+        const m = w.en.toLowerCase().includes(q) || w.tr.toLowerCase().includes(q) || (w.example && w.example.toLowerCase().includes(q));
+        return currentFilter === 'learned' ? m && w.learned : currentFilter === 'learning' ? m && !w.learned : m;
+      });
     }
 
-    input:focus, select:focus {
-      border-color: var(--primary);
-    }
-
-    /* Alternatif Anlam Önerileri */
-    .suggestions-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 12px;
-      min-height: 0;
-    }
-
-    .suggestions-bar:empty {
-      display: none;
-    }
-
-    .sug-label {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-right: 4px;
-    }
-
-    .sug-chip {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: #93c5fd;
-      padding: 4px 10px;
-      border-radius: 16px;
-      font-size: 0.8rem;
-      font-weight: 500;
-    }
-
-    .sug-chip:hover {
-      border-color: var(--primary);
-      background: rgba(59, 130, 246, 0.15);
-    }
-
-    .status-text {
-      font-size: 0.8rem;
-      color: #60a5fa;
-      margin-bottom: 10px;
-      display: none;
-    }
-
-    .status-text.visible {
-      display: block;
-    }
-
-    .form-bottom {
-      display: flex;
-      gap: 12px;
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 16px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      transition: all 0.2s;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: white;
-      white-space: nowrap;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-outline {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 0.85rem;
-      padding: 8px 12px;
-    }
-
-    .btn-outline:hover {
-      background: var(--surface-hover);
-    }
-
-    .btn-outline.active {
-      background: var(--primary);
-      border-color: var(--primary);
-    }
-
-    /* Görünüm Seçici Sekmeler */
-    .view-tabs {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 16px;
-      background: var(--surface);
-      padding: 6px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-    }
-
-    .view-tab {
-      flex: 1;
-      background: transparent;
-      color: var(--text-muted);
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 0.95rem;
-    }
-
-    .view-tab:hover {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.04);
-    }
-
-    .view-tab.active {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    /* Kontrol Çubuğu */
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .search-box {
-      flex: 1;
-      min-width: 220px;
-    }
-
-    .filter-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    /* Liste Görünümü Kelime Kartları */
-    .word-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 16px;
-    }
-
-    .word-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.15s, border-color 0.2s;
-    }
-
-    .word-card:hover {
-      border-color: #475569;
-    }
-
-    .word-card.learned {
-      border-left: 4px solid var(--success);
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .en-word {
-      font-size: 1.3rem;
-      font-weight: 700;
-      color: #60a5fa;
-      word-break: break-word;
-    }
-
-    .tag {
-      font-size: 0.75rem;
-      background: var(--bg);
-      color: var(--text-muted);
-      padding: 3px 8px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      white-space: nowrap;
-    }
-
-    .tr-meaning {
-      font-size: 1.05rem;
-      font-weight: 500;
-      margin-bottom: 10px;
-      padding: 6px 10px;
-      background: rgba(15, 23, 42, 0.5);
-      border-radius: 6px;
-      transition: filter 0.2s;
-    }
-
-    .tr-meaning.blurred {
-      filter: blur(6px);
-      user-select: none;
-      cursor: pointer;
-    }
-
-    .tr-meaning.blurred:hover {
-      filter: blur(3px);
-    }
-
-    .example-sentence {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      font-style: italic;
-      margin-bottom: 14px;
-      border-left: 2px solid var(--border);
-      padding-left: 10px;
-    }
-
-    .card-actions {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      gap: 6px;
-    }
-
-    .icon-btn {
-      background: transparent;
-      color: var(--text-muted);
-      padding: 6px 10px;
-      font-size: 0.85rem;
-      border-radius: 6px;
-    }
-
-    .icon-btn:hover {
-      background: var(--bg);
-      color: var(--text);
-    }
-
-    .icon-btn.learned-btn.is-learned {
-      color: var(--success);
-      background: rgba(16, 185, 129, 0.1);
-    }
-
-    .icon-btn.delete-btn:hover {
-      color: var(--danger);
-      background: rgba(239, 68, 68, 0.1);
-    }
-
-    /* 3D Arkalı Önlü Kelime Kartı Modu */
-    .flashcard-wrapper {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      gap: 18px;
-      padding: 10px 0;
-    }
-
-    .flashcard-wrapper.active {
-      display: flex;
-    }
-
-    .fc-top-bar {
-      width: 100%;
-      max-width: 560px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.9rem;
-      color: var(--text-muted);
-    }
-
-    .fc-progress-track {
-      width: 100%;
-      max-width: 560px;
-      height: 6px;
-      background: var(--surface);
-      border-radius: 99px;
-      overflow: hidden;
-    }
-
-    .fc-progress-fill {
-      height: 100%;
-      background: var(--primary);
-      width: 0%;
-      transition: width 0.25s ease;
-    }
-
-    .flashcard-scene {
-      perspective: 1100px;
-      width: 100%;
-      max-width: 560px;
-      height: 330px;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .flashcard-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
-      transform-style: preserve-3d;
-    }
-
-    .flashcard-scene.is-flipped .flashcard-inner {
-      transform: rotateY(180deg);
-    }
-
-    .flashcard-face {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      border-radius: 16px;
-      padding: 26px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      text-align: center;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
-    }
-
-    .flashcard-front {
-      background: linear-gradient(145deg, #1e293b, #162032);
-      border: 1px solid #334155;
-    }
-
-    .flashcard-back {
-      background: linear-gradient(145deg, #172554, #1e293b);
-      border: 1px solid #3b82f6;
-      transform: rotateY(180deg);
-    }
-
-    .fc-face-header {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .fc-side-badge {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-      background: rgba(15, 23, 42, 0.6);
-      padding: 4px 10px;
-      border-radius: 6px;
-    }
-
-    .fc-main-content {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-      max-width: 100%;
-    }
-
-    .fc-en-title {
-      font-size: 2.2rem;
-      font-weight: 800;
-      color: #60a5fa;
-      word-break: break-word;
-      line-height: 1.2;
+    function renderApp() {
+      const list = getFiltered();
+      if (currentView === 'list') {
+        wordList.style.display = 'grid';
+        flashcardWrapper.classList.remove('active');
+        quizModeBtn.style.display = 'inline-flex';
+        wordList.innerHTML = list.length ? list.map(w => `
+          <div class="word-card ${w.learned ? 'learned' : ''}">
+            <div>
+              <div class="card-top"><span class="en-word">${esc(w.en)}</span><span class="tag">${esc(w.type)}</span></div>
+              <div class="tr-meaning ${quizMode ? 'blurred' : ''}" onclick="this.classList
