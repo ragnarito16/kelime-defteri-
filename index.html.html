@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VocabVault — İngilizce Kelime Defterim</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 12px;
+      font-size: 0.9rem;
+    }
+
+    .stat-badge {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 20px;
+      color: var(--text-muted);
+    }
+
+    .stat-badge strong {
+      color: var(--text);
+    }
+
+    /* Form Alanı */
+    .card-form {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 140px;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .form-bottom {
+      display: flex;
+      gap: 12px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.85rem;
+      padding: 8px 12px;
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-hover);
+    }
+
+    .btn-outline.active {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Kontrol Çubuğu */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Kelime Kartları */
+    .word-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .word-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s, border-color 0.2s;
+    }
+
+    .word-card:hover {
+      border-color: #475569;
+    }
+
+    .word-card.learned {
+      border-left: 4px solid var(--success);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .en-word {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #60a5fa;
+      word-break: break-word;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      background: var(--bg);
+      color: var(--text-muted);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .tr-meaning {
+      font-size: 1.05rem;
+      font-weight: 500;
+      margin-bottom: 10px;
+      padding: 6px 10px;
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 6px;
+      transition: filter 0.2s;
+    }
+
+    .tr-meaning.blurred {
+      filter: blur(6px);
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .tr-meaning.blurred:hover {
+      filter: blur(3px);
+    }
+
+    .example-sentence {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-style: italic;
+      margin-bottom: 14px;
+      border-left: 2px solid var(--border);
+      padding-left: 10px;
+    }
+
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      border-radius: 6px;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .icon-btn.learned-btn.is-learned {
+      color: var(--success);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .icon-btn.delete-btn:hover {
+      color: var(--danger);
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .backup-actions {
+      display: flex;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📘 VocabVault</h1>
+      <div class="stats">
+        <span class="stat-badge">Toplam: <strong id="totalCount">0</strong></span>
+        <span class="stat-badge">Öğrenildi: <strong id="learnedCount">0</strong></span>
+      </div>
+    </header>
+
+    <!-- Yeni Kelime Ekleme Formu -->
+    <form class="card-form" id="wordForm">
+      <div class="form-grid">
+        <input type="text" id="enInput" placeholder="İngilizce kelime / kalıp (Örn: Ubiquitous)" required />
+        <input type="text" id="trInput" placeholder="Türkçe anlamı (Örn: Her yerde bulunan)" required />
+        <select id="typeInput">
+          <option value="Kelime">Genel</option>
+          <option value="Fiil (Verb)">Fiil (Verb)</option>
+          <option value="İsim (Noun)">İsim (Noun)</option>
+          <option value="Sıfat (Adj)">Sıfat (Adj)</option>
+          <option value="Deyim (Idiom)">Deyim / Kalıp</option>
+        </select>
+      </div>
+      <div class="form-bottom">
+        <input type="text" id="exampleInput" placeholder="Örnek cümle (İsteğe bağlı)" />
+        <button type="submit" class="btn-primary">+ Ekle</button>
+      </div>
+    </form>
+
+    <!-- Arama ve Filtreleme -->
+    <div class="controls">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Kelime veya anlam ara..." />
+      </div>
+      <div class="filter-group">
+        <button type="button" class="btn-outline active" data-filter="all">Tümü</button>
+        <button type="button" class="btn-outline" data-filter="learning">Öğreniliyor</button>
+        <button type="button" class="btn-outline" data-filter="learned">Öğrenildi</button>
+        <button type="button" class="btn-outline" id="quizModeBtn">👁️ Anlamları Gizle</button>
+      </div>
+    </div>
+
+    <!-- Kelime Listesi -->
+    <div class="word-list" id="wordList"></div>
+
+    <!-- Yedekleme ve Alt Bilgi -->
+    <footer>
+      <span>Veriler tarayıcında güvenle saklanır.</span>
+      <div class="backup-actions">
+        <button type="button" class="btn-outline" id="exportBtn">⬇️ Yedek İndir (JSON)</button>
+        <button type="button" class="btn-outline" id="importBtn">⬆️ Yedek Yükle</button>
+        <input type="file" id="importFile" accept=".json" style="display: none;" />
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'vocab_vault_words_v1';
+    const INIT_KEY = 'vocab_vault_initialized';
+
+    let words = [];
+    let currentFilter = 'all';
+    let quizMode = false;
+
+    const wordForm = document.getElementById('wordForm');
+    const enInput = document.getElementById('enInput');
+    const trInput = document.getElementById('trInput');
+    const typeInput = document.getElementById('typeInput');
+    const exampleInput = document.getElementById('exampleInput');
+    const searchInput = document.getElementById('searchInput');
+    const wordList = document.getElementById('wordList');
+    const totalCountEl = document.getElementById('totalCount');
+    const learnedCountEl = document.getElementById('learnedCount');
+    const quizModeBtn = document.getElementById('quizModeBtn');
+    const filterButtons = document.querySelectorAll('[data-filter]');
+
+    // İlk açılışta örnek 2 kelime yükle
+    function loadWords() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        words = JSON.parse(saved);
+      } else if (!localStorage.getItem(INIT_KEY)) {
+        words = [
+          {
+            id: Date.now(),
+            en: 'Resilient',
+            tr: 'Dayanıklı, çabuk toparlanan',
+            type: 'Sıfat (Adj)',
+            example: 'She is a resilient person who overcomes difficulties quickly.',
+            learned: false
+          },
+          {
+            id: Date.now() + 1,
+            en: 'Figure out',
+            tr: 'Çözmek, anlamak, üstesinden gelmek',
+            type: 'Deyim (Idiom)',
+            example: 'We need to figure out how to deploy this app on GitHub.',
+            learned: true
+          }
+        ];
+        localStorage.setItem(INIT_KEY, 'true');
+        saveWords();
+      }
+    }
+
+    function saveWords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
+      updateStats();
+    }
+
+    function updateStats() {
+      totalCountEl.textContent = words.length;
+      learnedCountEl.textContent = words.filter(w => w.learned).length;
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        alert('Tarayıcınız sesli okumayı desteklemiyor.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.95;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function renderWords() {
+      const query = searchInput.value.trim().toLowerCase();
+
+      const filtered = words.filter(w => {
+        const matchesSearch =
+          w.en.toLowerCase().includes(query) ||
+          w.tr.toLowerCase().includes(query) ||
+          (w.example && w.example.toLowerCase().includes(query));
+
+        if (currentFilter === 'learned') return matchesSearch && w.learned;
+        if (currentFilter === 'learning') return matchesSearch && !w.learned;
+        return matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        wordList.innerHTML = `
+          <div class="empty-state">
+            <p>Gösterilecek kelime bulunamadı. Yukarıdan yeni bir kelime ekleyebilirsin.</p>
+          </div>
+        `;
+        return;
+      }
+
+      wordList.innerHTML = filtered.map(word => `
+        <div class="word-card ${word.learned ? 'learned' : ''}">
+          <div>
+            <div class="card-top">
+              <span class="en-word">${escapeHTML(word.en)}</span>
+              <span class="tag">${escapeHTML(word.type)}</span>
+            </div>
+            <div class="tr-meaning ${quizMode ? 'blurred' : ''}" onclick="this.classList.toggle('blurred')" title="Görmek için tıkla">
+              ${escapeHTML(word.tr)}
+            </div>
+            ${word.example ? `<div class="example-sentence">"${escapeHTML(word.example)}"</div>` : ''}
+          </div>
+          <div class="card-actions">
+            <button type="button" class="icon-btn" onclick="speakText('${escapeHTML(word.en).replace(/'/g, "\\'")}')" title="Telaffuzu Dinle">
+              🔊 Dinle
+            </button>
+            <button type="button" class="icon-btn learned-btn ${word.learned ? 'is-learned' : ''}" onclick="toggleLearned(${word.id})">
+              ${word.learned ? '✅ Öğrenildi' : '⬜ Öğreniyorum'}
+            </button>
+            <button type="button" class="icon-btn delete-btn" onclick="deleteWord(${word.id})" title="Sil">
+              🗑️
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    wordForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const newWord = {
+        id: Date.now(),
+        en: enInput.value.trim(),
+        tr: trInput.value.trim(),
+        type: typeInput.value,
+        example: exampleInput.value.trim(),
+        learned: false
+      };
+
+      words.unshift(newWord);
+      saveWords();
+      renderWords();
+      wordForm.reset();
+      enInput.focus();
+    });
+
+    window.toggleLearned = function(id) {
+      const target = words.find(w => w.id === id);
+      if (target) {
+        target.learned = !target.learned;
+        saveWords();
+        renderWords();
+      }
+    };
+
+    window.deleteWord = function(id) {
+      if (confirm('Bu kelimeyi silmek istediğine emin misin?')) {
+        words = words.filter(w => w.id !== id);
+        saveWords();
+        renderWords();
+      }
+    };
+
+    searchInput.addEventListener('input', renderWords);
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderWords();
+      });
+    });
+
+    quizModeBtn.addEventListener('click', () => {
+      quizMode = !quizMode;
+      quizModeBtn.classList.toggle('active', quizMode);
+      quizModeBtn.textContent = quizMode ? '🙈 Anlamları Göster' : '👁️ Anlamları Gizle';
+      renderWords();
+    });
+
+    // JSON Dışa Aktar
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(words, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ingilizce-kelimelerim-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // JSON İçe Aktar
+    const importFile = document.getElementById('importFile');
+    document.getElementById('importBtn').addEventListener('click', () => importFile.click());
+    importFile.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = event => {
+        try {
+          const imported = JSON.parse(event.target.result);
+          if (Array.isArray(imported)) {
+            words = imported;
+            saveWords();
+            renderWords();
+            alert('Yedek başarıyla yüklendi!');
+          }
+        } catch {
+          alert('Geçersiz JSON dosyası.');
+        }
+      };
+      reader.readAsText(file);
+      importFile.value = '';
+    });
+
+    loadWords();
+    updateStats();
+    renderWords();
+  </script>
+</body>
+</html>
