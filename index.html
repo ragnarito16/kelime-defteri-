@@ -230,6 +230,36 @@
       border-color: var(--primary);
     }
 
+    /* Görünüm Seçici Sekmeler */
+    .view-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .view-tab {
+      flex: 1;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .view-tab:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .view-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
     /* Kontrol Çubuğu */
     .controls {
       display: flex;
@@ -251,7 +281,7 @@
       gap: 8px;
     }
 
-    /* Kelime Kartları */
+    /* Liste Görünümü Kelime Kartları */
     .word-list {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -363,471 +393,120 @@
       background: rgba(239, 68, 68, 0.1);
     }
 
-    .empty-state {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 48px 20px;
-      color: var(--text-muted);
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: var(--radius);
+    /* 3D Arkalı Önlü Kelime Kartı Modu */
+    .flashcard-wrapper {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding: 10px 0;
     }
 
-    footer {
-      margin-top: 32px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
+    .flashcard-wrapper.active {
       display: flex;
-      flex-wrap: wrap;
+    }
+
+    .fc-top-bar {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      font-size: 0.85rem;
+      font-size: 0.9rem;
       color: var(--text-muted);
     }
 
-    .backup-actions {
+    .fc-progress-track {
+      width: 100%;
+      max-width: 560px;
+      height: 6px;
+      background: var(--surface);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .fc-progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .flashcard-scene {
+      perspective: 1100px;
+      width: 100%;
+      max-width: 560px;
+      height: 330px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flashcard-scene.is-flipped .flashcard-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 16px;
+      padding: 26px;
       display: flex;
-      gap: 8px;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <header>
-      <h1>📘 VocabVault</h1>
-      <div class="stats">
-        <span class="stat-badge">Toplam: <strong id="totalCount">0</strong></span>
-        <span class="stat-badge">Öğrenildi: <strong id="learnedCount">0</strong></span>
-      </div>
-    </header>
-
-    <!-- Yeni Kelime Ekleme Formu -->
-    <form class="card-form" id="wordForm">
-      <div class="form-grid">
-        <div class="input-with-btn">
-          <input type="text" id="enInput" placeholder="İngilizce kelime yaz (Otomatik çevrilir)" autocomplete="off" required />
-          <button type="button" class="translate-trigger" id="manualTranslateBtn" title="Şimdi Çevir">✨ Çevir</button>
-        </div>
-        <input type="text" id="trInput" placeholder="Türkçe anlamı (Otomatik dolar)" required />
-        <select id="typeInput">
-          <option value="Kelime">Genel</option>
-          <option value="Fiil (Verb)">Fiil (Verb)</option>
-          <option value="İsim (Noun)">İsim (Noun)</option>
-          <option value="Sıfat (Adj)">Sıfat (Adj)</option>
-          <option value="Zarf (Adv)">Zarf (Adv)</option>
-          <option value="Deyim (Idiom)">Deyim / Kalıp</option>
-        </select>
-      </div>
-
-      <div class="status-text" id="statusText">⏳ Çeviri ve örnek cümle getiriliyor...</div>
-      <div class="suggestions-bar" id="suggestionsBar"></div>
-
-      <div class="form-bottom">
-        <input type="text" id="exampleInput" placeholder="Örnek cümle (Sözlükten otomatik çekilir veya kendin yaz)" />
-        <button type="submit" class="btn-primary">+ Ekle</button>
-      </div>
-    </form>
-
-    <!-- Arama ve Filtreleme -->
-    <div class="controls">
-      <div class="search-box">
-        <input type="text" id="searchInput" placeholder="Kelime veya anlam ara..." />
-      </div>
-      <div class="filter-group">
-        <button type="button" class="btn-outline active" data-filter="all">Tümü</button>
-        <button type="button" class="btn-outline" data-filter="learning">Öğreniliyor</button>
-        <button type="button" class="btn-outline" data-filter="learned">Öğrenildi</button>
-        <button type="button" class="btn-outline" id="quizModeBtn">👁️ Anlamları Gizle</button>
-      </div>
-    </div>
-
-    <!-- Kelime Listesi -->
-    <div class="word-list" id="wordList"></div>
-
-    <!-- Yedekleme ve Alt Bilgi -->
-    <footer>
-      <span>Veriler tarayıcında güvenle saklanır.</span>
-      <div class="backup-actions">
-        <button type="button" class="btn-outline" id="exportBtn">⬇️ Yedek İndir (JSON)</button>
-        <button type="button" class="btn-outline" id="importBtn">⬆️ Yedek Yükle</button>
-        <input type="file" id="importFile" accept=".json" style="display: none;" />
-      </div>
-    </footer>
-  </div>
-
-  <script>
-    const STORAGE_KEY = 'vocab_vault_words_v1';
-    const INIT_KEY = 'vocab_vault_initialized';
-
-    let words = [];
-    let currentFilter = 'all';
-    let quizMode = false;
-    let debounceTimer = null;
-    let lastTranslatedWord = '';
-
-    const wordForm = document.getElementById('wordForm');
-    const enInput = document.getElementById('enInput');
-    const trInput = document.getElementById('trInput');
-    const typeInput = document.getElementById('typeInput');
-    const exampleInput = document.getElementById('exampleInput');
-    const searchInput = document.getElementById('searchInput');
-    const wordList = document.getElementById('wordList');
-    const totalCountEl = document.getElementById('totalCount');
-    const learnedCountEl = document.getElementById('learnedCount');
-    const quizModeBtn = document.getElementById('quizModeBtn');
-    const filterButtons = document.querySelectorAll('[data-filter]');
-    const statusText = document.getElementById('statusText');
-    const suggestionsBar = document.getElementById('suggestionsBar');
-    const manualTranslateBtn = document.getElementById('manualTranslateBtn');
-
-    function loadWords() {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        words = JSON.parse(saved);
-      } else if (!localStorage.getItem(INIT_KEY)) {
-        words = [
-          {
-            id: Date.now(),
-            en: 'Resilient',
-            tr: 'Dayanıklı, çabuk toparlanan',
-            type: 'Sıfat (Adj)',
-            example: 'She is a resilient person who overcomes difficulties quickly.',
-            learned: false
-          },
-          {
-            id: Date.now() + 1,
-            en: 'Figure out',
-            tr: 'Çözmek, anlamak, üstesinden gelmek',
-            type: 'Deyim (Idiom)',
-            example: 'We need to figure out how to deploy this app on GitHub.',
-            learned: true
-          }
-        ];
-        localStorage.setItem(INIT_KEY, 'true');
-        saveWords();
-      }
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
     }
 
-    function saveWords() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
-      updateStats();
+    .flashcard-front {
+      background: linear-gradient(145deg, #1e293b, #162032);
+      border: 1px solid #334155;
     }
 
-    function updateStats() {
-      totalCountEl.textContent = words.length;
-      learnedCountEl.textContent = words.filter(w => w.learned).length;
+    .flashcard-back {
+      background: linear-gradient(145deg, #172554, #1e293b);
+      border: 1px solid #3b82f6;
+      transform: rotateY(180deg);
     }
 
-    function escapeHTML(str) {
-      return str.replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
+    .fc-face-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
-    function cleanTranslation(text) {
-      if (!text) return '';
-      const txt = document.createElement('textarea');
-      txt.innerHTML = text;
-      const val = txt.value.trim();
-      return val.charAt(0).toLocaleUpperCase('tr-TR') + val.slice(1);
+    .fc-side-badge {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.6);
+      padding: 4px 10px;
+      border-radius: 6px;
     }
 
-    function mapPartOfSpeech(pos) {
-      const map = {
-        verb: 'Fiil (Verb)',
-        noun: 'İsim (Noun)',
-        adjective: 'Sıfat (Adj)',
-        adverb: 'Zarf (Adv)',
-        idiom: 'Deyim (Idiom)'
-      };
-      if (map[pos]) {
-        typeInput.value = map[pos];
-      }
+    .fc-main-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      max-width: 100%;
     }
 
-    function renderSuggestions(list) {
-      suggestionsBar.innerHTML =
-        `<span class="sug-label">Alternatif anlamlar (eklemek için tıkla):</span>` +
-        list.map(item => `
-          <button type="button" class="sug-chip" data-meaning="${escapeHTML(item)}">+ ${escapeHTML(item)}</button>
-        `).join('');
-
-      suggestionsBar.querySelectorAll('.sug-chip').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const meaning = btn.dataset.meaning;
-          const current = trInput.value.trim();
-          if (!current) {
-            trInput.value = meaning;
-          } else if (!current.toLowerCase().includes(meaning.toLowerCase())) {
-            trInput.value = `${current}, ${meaning.toLocaleLowerCase('tr-TR')}`;
-          }
-        });
-      });
-    }
-
-    async function autoTranslateWord(force = false) {
-      const word = enInput.value.trim();
-      if (!word) return;
-      if (!force && word.toLowerCase() === lastTranslatedWord) return;
-      lastTranslatedWord = word.toLowerCase();
-
-      statusText.classList.add('visible');
-      suggestionsBar.innerHTML = '';
-
-      const translateUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|tr`;
-      const dictUrl = `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`;
-
-      try {
-        const [transRes, dictRes] = await Promise.allSettled([
-          fetch(translateUrl).then(r => r.json()),
-          fetch(dictUrl).then(r => (r.ok ? r.json() : null))
-        ]);
-
-        // 1. Türkçe Anlamlar
-        if (transRes.status === 'fulfilled' && transRes.value?.responseData) {
-          const primary = cleanTranslation(transRes.value.responseData.translatedText);
-          const alternatives = new Set();
-
-          if (primary && primary.toLowerCase() !== word.toLowerCase()) {
-            alternatives.add(primary);
-          }
-
-          if (Array.isArray(transRes.value.matches)) {
-            transRes.value.matches.forEach(m => {
-              if (
-                m.segment &&
-                m.segment.trim().toLowerCase() === word.toLowerCase() &&
-                m.translation
-              ) {
-                const cleaned = cleanTranslation(m.translation);
-                if (
-                  cleaned &&
-                  cleaned.toLowerCase() !== word.toLowerCase() &&
-                  cleaned.length < 45
-                ) {
-                  alternatives.add(cleaned);
-                }
-              }
-            });
-          }
-
-          const meaningList = Array.from(alternatives).slice(0, 4);
-          if (meaningList.length > 0) {
-            trInput.value = meaningList[0];
-            if (meaningList.length > 1) {
-              renderSuggestions(meaningList.slice(1));
-            }
-          }
-        }
-
-        // 2. Kelime Türü ve Örnek Cümle
-        if (
-          dictRes.status === 'fulfilled' &&
-          Array.isArray(dictRes.value) &&
-          dictRes.value[0]?.meanings?.length > 0
-        ) {
-          const meanings = dictRes.value[0].meanings;
-          mapPartOfSpeech(meanings[0].partOfSpeech);
-
-          if (!exampleInput.value.trim()) {
-            for (const m of meanings) {
-              const found = m.definitions?.find(d => d.example);
-              if (found) {
-                exampleInput.value = found.example;
-                break;
-              }
-            }
-          }
-        }
-      } finally {
-        statusText.classList.remove('visible');
-      }
-    }
-
-    // Yazmayı bıraktıktan 700ms sonra otomatik çevir
-    enInput.addEventListener('input', () => {
-      clearTimeout(debounceTimer);
-      const val = enInput.value.trim();
-      if (!val) {
-        lastTranslatedWord = '';
-        suggestionsBar.innerHTML = '';
-        return;
-      }
-      debounceTimer = setTimeout(() => {
-        autoTranslateWord(false);
-      }, 700);
-    });
-
-    manualTranslateBtn.addEventListener('click', () => {
-      clearTimeout(debounceTimer);
-      autoTranslateWord(true);
-    });
-
-    function speakText(text) {
-      if (!('speechSynthesis' in window)) {
-        alert('Tarayıcınız sesli okumayı desteklemiyor.');
-        return;
-      }
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'en-US';
-      utterance.rate = 0.95;
-      window.speechSynthesis.speak(utterance);
-    }
-
-    function renderWords() {
-      const query = searchInput.value.trim().toLowerCase();
-
-      const filtered = words.filter(w => {
-        const matchesSearch =
-          w.en.toLowerCase().includes(query) ||
-          w.tr.toLowerCase().includes(query) ||
-          (w.example && w.example.toLowerCase().includes(query));
-
-        if (currentFilter === 'learned') return matchesSearch && w.learned;
-        if (currentFilter === 'learning') return matchesSearch && !w.learned;
-        return matchesSearch;
-      });
-
-      if (filtered.length === 0) {
-        wordList.innerHTML = `
-          <div class="empty-state">
-            <p>Gösterilecek kelime bulunamadı. Yukarıdan yeni bir kelime ekleyebilirsin.</p>
-          </div>
-        `;
-        return;
-      }
-
-      wordList.innerHTML = filtered.map(word => `
-        <div class="word-card ${word.learned ? 'learned' : ''}">
-          <div>
-            <div class="card-top">
-              <span class="en-word">${escapeHTML(word.en)}</span>
-              <span class="tag">${escapeHTML(word.type)}</span>
-            </div>
-            <div class="tr-meaning ${quizMode ? 'blurred' : ''}" onclick="this.classList.toggle('blurred')" title="Görmek için tıkla">
-              ${escapeHTML(word.tr)}
-            </div>
-            ${word.example ? `<div class="example-sentence">"${escapeHTML(word.example)}"</div>` : ''}
-          </div>
-          <div class="card-actions">
-            <button type="button" class="icon-btn" onclick="speakText('${escapeHTML(word.en).replace(/'/g, "\\'")}')" title="Telaffuzu Dinle">
-              🔊 Dinle
-            </button>
-            <button type="button" class="icon-btn learned-btn ${word.learned ? 'is-learned' : ''}" onclick="toggleLearned(${word.id})">
-              ${word.learned ? '✅ Öğrenildi' : '⬜ Öğreniyorum'}
-            </button>
-            <button type="button" class="icon-btn delete-btn" onclick="deleteWord(${word.id})" title="Sil">
-              🗑️
-            </button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    wordForm.addEventListener('submit', async e => {
-      e.preventDefault();
-      clearTimeout(debounceTimer);
-
-      // Kullanıcı çeviri bitmeden Enter'a basarsa önce çeviriyi tamamla
-      if (!trInput.value.trim() && enInput.value.trim()) {
-        await autoTranslateWord(true);
-        if (!trInput.value.trim()) {
-          trInput.focus();
-          return;
-        }
-      }
-
-      const newWord = {
-        id: Date.now(),
-        en: enInput.value.trim(),
-        tr: trInput.value.trim(),
-        type: typeInput.value,
-        example: exampleInput.value.trim(),
-        learned: false
-      };
-
-      words.unshift(newWord);
-      saveWords();
-      renderWords();
-      wordForm.reset();
-      suggestionsBar.innerHTML = '';
-      lastTranslatedWord = '';
-      enInput.focus();
-    });
-
-    window.toggleLearned = function(id) {
-      const target = words.find(w => w.id === id);
-      if (target) {
-        target.learned = !target.learned;
-        saveWords();
-        renderWords();
-      }
-    };
-
-    window.deleteWord = function(id) {
-      if (confirm('Bu kelimeyi silmek istediğine emin misin?')) {
-        words = words.filter(w => w.id !== id);
-        saveWords();
-        renderWords();
-      }
-    };
-
-    searchInput.addEventListener('input', renderWords);
-
-    filterButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        filterButtons.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentFilter = btn.dataset.filter;
-        renderWords();
-      });
-    });
-
-    quizModeBtn.addEventListener('click', () => {
-      quizMode = !quizMode;
-      quizModeBtn.classList.toggle('active', quizMode);
-      quizModeBtn.textContent = quizMode ? '🙈 Anlamları Göster' : '👁️ Anlamları Gizle';
-      renderWords();
-    });
-
-    document.getElementById('exportBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(words, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `ingilizce-kelimelerim-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    const importFile = document.getElementById('importFile');
-    document.getElementById('importBtn').addEventListener('click', () => importFile.click());
-    importFile.addEventListener('change', e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = event => {
-        try {
-          const imported = JSON.parse(event.target.result);
-          if (Array.isArray(imported)) {
-            words = imported;
-            saveWords();
-            renderWords();
-            alert('Yedek başarıyla yüklendi!');
-          }
-        } catch {
-          alert('Geçersiz JSON dosyası.');
-        }
-      };
-      reader.readAsText(file);
-      importFile.value = '';
-    });
-
-    loadWords();
-    updateStats();
-    renderWords();
-  </script>
-</body>
-</html>
+    .fc-en-title {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #60a5fa;
+      word-break: break-word;
+      line-height: 1.2;
